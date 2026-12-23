@@ -103,9 +103,11 @@ export default function PlayerPage({
 					return;
 				}
 
-				response.data = shaka.util.Uint8ArrayUtils.fromBase64(
-					JSON.parse((response.data as unknown as Record<string, string>).ckc),
-				).buffer;
+				if (selectedChannel?.stream_type === "hls") {
+					response.data = shaka.util.Uint8ArrayUtils.fromBase64(
+						JSON.parse(response.data as unknown as string).ckc,
+					).buffer;
+				}
 			});
 	}, [url, selectedChannel?.stream_type]);
 
