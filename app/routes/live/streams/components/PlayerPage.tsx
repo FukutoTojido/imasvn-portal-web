@@ -95,6 +95,18 @@ export default function PlayerPage({
 					}
 				}
 			});
+
+		shakaRef.current?.engine
+			?.getNetworkingEngine()
+			?.registerResponseFilter((type, response) => {
+				if (type !== shaka.net.NetworkingEngine.RequestType.LICENSE) {
+					return;
+				}
+
+				response.data = shaka.util.Uint8ArrayUtils.fromBase64(
+					JSON.parse((response.data as unknown as Record<string, string>).ckc),
+				).buffer;
+			});
 	}, [url, selectedChannel?.stream_type]);
 
 	const Skin = isLive ? LiveVideoSkin : VideoSkin;
