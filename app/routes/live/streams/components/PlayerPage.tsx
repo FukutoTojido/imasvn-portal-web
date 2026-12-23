@@ -91,7 +91,7 @@ export default function PlayerPage({
 						request.headers = {
 							"Content-Type": "application/json",
 						};
-						request.body = shaka.util.StringUtils.toUTF8(JSON.stringify(json));
+						request.body = JSON.stringify(json) as unknown as ArrayBuffer;
 					}
 				}
 			});
