@@ -96,20 +96,6 @@ export default function PlayerPage({
 					}
 				}
 			});
-
-		shakaRef.current?.engine
-			?.getNetworkingEngine()
-			?.registerResponseFilter((type, response) => {
-				if (type !== shaka.net.NetworkingEngine.RequestType.LICENSE) {
-					return;
-				}
-
-				if (selectedChannel?.stream_type === "hls") {
-					const ckc = response.data as unknown as string;
-					setTroll(ckc);
-					response.data = shaka.util.Uint8ArrayUtils.fromBase64(ckc).buffer;
-				}
-			});
 	}, [url, selectedChannel?.stream_type]);
 
 	const Skin = isLive ? LiveVideoSkin : VideoSkin;
