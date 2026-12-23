@@ -75,12 +75,27 @@ export default function PlayerPage({
 			?.registerRequestFilter((type, request) => {
 				if (type === shaka.net.NetworkingEngine.RequestType.LICENSE) {
 					request.allowCrossSiteCredentials = true;
-					request.headers = {
-						"Content-Type": "application/octet-stream",
-					};
+
+					if (selectedChannel?.stream_type === "dash") {
+						request.headers = {
+							"Content-Type": "application/octet-stream",
+						};
+					}
+
+					if (selectedChannel?.stream_type === "hls") {
+						const originalPayload = new Uint8Array(request.body as ArrayBuffer);
+						const base64Payload =
+							shaka.util.Uint8ArrayUtils.toStandardBase64(originalPayload);
+
+						const json = { spc: base64Payload };
+						request.headers = {
+							"Content-Type": "application/json",
+						};
+						request.body = shaka.util.StringUtils.toUTF8(JSON.stringify(json));
+					}
 				}
 			});
-	}, [url]);
+	}, [url, selectedChannel?.stream_type]);
 
 	const Skin = isLive ? LiveVideoSkin : VideoSkin;
 
