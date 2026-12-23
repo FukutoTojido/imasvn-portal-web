@@ -61,6 +61,8 @@ export default function PlayerPage({
 
 	const isLive = Boolean(!loaderData.archiveData?.archive);
 	const DRMServer = `${import.meta.env.VITE_BACKEND_API}/live/events/${loaderData.eventData?.slug}/archives/${loaderData.archiveData?.id}/channels/${selectedChannel?.id}/drm`;
+	const fair = `${import.meta.env.VITE_BACKEND_API}/live/events/${loaderData.eventData?.slug}/archives/${loaderData.archiveData?.id}/channels/${selectedChannel?.id}/fair`;
+	const fairCert = `${import.meta.env.VITE_BACKEND_API}/live/events/${loaderData.eventData?.slug}/archives/${loaderData.archiveData?.id}/channels/${selectedChannel?.id}/fair_cert`;
 
 	const [hideChat, setIsHideChat] = useState(false);
 	const [isFullscreen, setFullscreen] = useState(false);
@@ -123,6 +125,10 @@ export default function PlayerPage({
 												drm: {
 													"com.widevine.alpha": {
 														licenseUrl: DRMServer,
+													},
+													"com.apple.fps": {
+														licenseUrl: fair,
+														serverCertificateUrl: fairCert,
 													},
 												},
 											}}
