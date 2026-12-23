@@ -105,7 +105,7 @@ export default function PlayerPage({
 				}
 
 				if (selectedChannel?.stream_type === "hls") {
-					const ckc = JSON.parse(response.data as unknown as string).ckc;
+					const ckc = response.data as unknown as string;
 					setTroll(ckc);
 					response.data = shaka.util.Uint8ArrayUtils.fromBase64(ckc).buffer;
 				}
