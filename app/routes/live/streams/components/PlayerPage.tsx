@@ -46,7 +46,6 @@ export default function PlayerPage({
 }) {
 	const pageRef = useRef<HTMLDivElement>(null);
 	const shakaRef = useRef<ShakaAdapter>(null);
-	const [troll, setTroll] = useState("");
 
 	const {
 		data: channels,
@@ -58,18 +57,15 @@ export default function PlayerPage({
 	const selectedChannel = channels?.[+(channel ?? 0)] ?? null;
 	const [viewers, setViewers] = useState<Viewer[]>([]);
 
-	const url = useContentID(selectedChannel, loaderData.archiveData ?? null);
+	const config = useContentID(selectedChannel, loaderData.archiveData ?? null);
 
 	const isLive = Boolean(!loaderData.archiveData?.archive);
-	const DRMServer = `${import.meta.env.VITE_BACKEND_API}/live/events/${loaderData.eventData?.slug}/archives/${loaderData.archiveData?.id}/channels/${selectedChannel?.id}/drm`;
-	const fair = `${import.meta.env.VITE_BACKEND_API}/live/events/${loaderData.eventData?.slug}/archives/${loaderData.archiveData?.id}/channels/${selectedChannel?.id}/fair`;
-	const fairCert = `${import.meta.env.VITE_BACKEND_API}/live/events/${loaderData.eventData?.slug}/archives/${loaderData.archiveData?.id}/channels/${selectedChannel?.id}/fair_cert`;
 
 	const [hideChat, setIsHideChat] = useState(false);
 	const [isFullscreen, setFullscreen] = useState(false);
 
 	useEffect(() => {
-		if (!url) return;
+		if (!config?.url) return;
 
 		shakaRef.current?.engine
 			?.getNetworkingEngine()
@@ -77,13 +73,13 @@ export default function PlayerPage({
 				if (type === shaka.net.NetworkingEngine.RequestType.LICENSE) {
 					request.allowCrossSiteCredentials = true;
 
-					if (selectedChannel?.stream_type === "dash") {
+					if (config.type === "dash") {
 						request.headers = {
 							"Content-Type": "application/octet-stream",
 						};
 					}
 
-					if (selectedChannel?.stream_type === "hls") {
+					if (config.type === "hls") {
 						const originalPayload = new Uint8Array(request.body as ArrayBuffer);
 						const base64Payload =
 							shaka.util.Uint8ArrayUtils.toStandardBase64(originalPayload);
@@ -96,7 +92,7 @@ export default function PlayerPage({
 					}
 				}
 			});
-	}, [url, selectedChannel?.stream_type]);
+	}, [config]);
 
 	const Skin = isLive ? LiveVideoSkin : VideoSkin;
 
@@ -105,7 +101,6 @@ export default function PlayerPage({
 			className={`w-full h-full max-h-full flex-1 flex md:gap-2.5 flex-col md:flex-row${isFullscreen ? " md:!gap-0" : ""}`}
 			ref={pageRef}
 		>
-			{troll}
 			{selectedChannel && (
 				<Dialog>
 					<div className="w-full md:h-full flex flex-col">
@@ -135,17 +130,18 @@ export default function PlayerPage({
 										</>
 									}
 								>
-									{url && (
+									{config?.url && (
 										<ShakaVideo
 											source={{
-												src: url ?? "",
+												src: config?.url ?? "",
 												drm: {
 													"com.widevine.alpha": {
-														licenseUrl: DRMServer,
+														licenseUrl: config?.drmConfig?.license ?? "",
 													},
 													"com.apple.fps": {
-														licenseUrl: fair,
-														serverCertificateUrl: fairCert,
+														licenseUrl: config?.drmConfig?.license ?? "",
+														serverCertificateUrl:
+															config?.drmConfig?.certificate ?? "",
 													},
 												},
 											}}

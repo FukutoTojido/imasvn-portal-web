@@ -1,35 +1,79 @@
 import { useEffect, useState } from "react";
 import type { LiveArchiveDto, LiveChannelDto } from "~/services/live.services";
 
-const isWebKit = () => {
+export const isWebKit = () => {
 	return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 };
 
-const getReturnValue = (json: any, isLive: boolean) => {
+type StreamConfig = {
+	url: string;
+	drmConfig?: { license: string; certificate?: string };
+	type: "dash" | "hls" | "whep";
+};
+
+const getReturnValue = (
+	json: any,
+	archiveData: LiveArchiveDto,
+	channelData: LiveChannelDto,
+	isLive: boolean,
+): StreamConfig => {
+	const widevineServer = `${import.meta.env.VITE_BACKEND_API}/live/events/${archiveData.event_id}/archives/${archiveData.id}/channels/${channelData.id}/drm`;
+	const fairplayServer = `${import.meta.env.VITE_BACKEND_API}/live/events/${archiveData.event_id}/archives/${archiveData.id}/channels/${channelData.id}/fair`;
+	const fairplayCertificate = `${import.meta.env.VITE_BACKEND_API}/live/events/${archiveData.event_id}/archives/${archiveData.id}/channels/${channelData.id}/fair_cert`;
+
 	if (isLive) {
 		if ("custom_live_url" in json.payload.channel) {
-			return json.payload.channel.custom_live_url;
+			return {
+				url: json.payload.channel.custom_live_url,
+				type: "hls",
+			};
 		}
 
 		if (isWebKit()) {
-			return json.payload.channel.custom_drm_hls_live_url;
+			return {
+				url: json.payload.channel.custom_drm_hls_live_url,
+				drmConfig: {
+					license: fairplayServer,
+					certificate: fairplayCertificate,
+				},
+				type: "hls",
+			};
 		}
 
-		return json.payload.channel.custom_drm_dash_live_url;
+		return {
+			url: json.payload.channel.custom_drm_dash_live_url,
+			drmConfig: {
+				license: widevineServer,
+			},
+			type: "dash",
+		};
 	}
 
 	if (isWebKit()) {
-		return json.payload.streaming_url;
+		return {
+			url: json.payload.streaming_url,
+			drmConfig: {
+				license: fairplayServer,
+				certificate: fairplayCertificate,
+			},
+			type: "hls",
+		};
 	}
 
-	return json.payload.dash_streaming_url ?? json.payload.streaming_url;
+	return {
+		url: json.payload.dash_streaming_url ?? json.payload.streaming_url,
+		drmConfig: {
+			license: widevineServer,
+		},
+		type: "dash",
+	};
 };
 
 export default function useContentID(
 	data: LiveChannelDto | null,
 	archiveData: LiveArchiveDto | null,
 ) {
-	const [url, setURL] = useState<string | null>(null);
+	const [config, setConfig] = useState<StreamConfig | null>(null);
 
 	useEffect(() => {
 		if (!data || !archiveData) return;
@@ -38,7 +82,7 @@ export default function useContentID(
 		const { archive } = archiveData;
 
 		if (url) {
-			setURL(url);
+			setConfig({ url, type: data.stream_type ?? "hls" });
 			return;
 		}
 
@@ -60,7 +104,7 @@ export default function useContentID(
 				}
 
 				const json = await res.json();
-				setURL(getReturnValue(json, !archive));
+				setConfig(getReturnValue(json, archiveData, data, !archive));
 			} catch (error) {
 				console.error(error);
 				return;
@@ -74,5 +118,5 @@ export default function useContentID(
 		};
 	}, [data, archiveData]);
 
-	return url;
+	return config;
 }
