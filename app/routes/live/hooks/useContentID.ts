@@ -1,21 +1,28 @@
 import { useEffect, useState } from "react";
 import type { LiveArchiveDto, LiveChannelDto } from "~/services/live.services";
 
-const getReturnValue = (
-	json: any,
-	stream_type: "dash" | "hls" | "whep" | null,
-	isLive: boolean,
-) => {
+const isWebKit = () => {
+	return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+};
+
+const getReturnValue = (json: any, isLive: boolean) => {
 	if (isLive) {
-		return stream_type === "dash"
-			? json.payload.channel.custom_drm_dash_live_url
-			: (json.payload.channel.custom_drm_hls_live_url ??
-					json.payload.channel.custom_live_url);
+		if ("custom_live_url" in json.payload.channel) {
+			return json.payload.channel.custom_live_url;
+		}
+
+		if (isWebKit()) {
+			return json.payload.channel.custom_drm_hls_live_url;
+		}
+
+		return json.payload.channel.custom_drm_dash_live_url;
 	}
 
-	return stream_type === "dash"
-		? json.payload.dash_streaming_url
-		: json.payload.streaming_url;
+	if (isWebKit()) {
+		return json.payload.streaming_url;
+	}
+
+	return json.payload.dash_streaming_url ?? json.payload.streaming_url;
 };
 
 export default function useContentID(
@@ -27,7 +34,7 @@ export default function useContentID(
 	useEffect(() => {
 		if (!data || !archiveData) return;
 
-		const { channel_id, url, stream_type } = data;
+		const { channel_id, url } = data;
 		const { archive } = archiveData;
 
 		if (url) {
@@ -53,7 +60,7 @@ export default function useContentID(
 				}
 
 				const json = await res.json();
-				setURL(getReturnValue(json, stream_type ?? null, !archive));
+				setURL(getReturnValue(json, !archive));
 			} catch (error) {
 				console.error(error);
 				return;
