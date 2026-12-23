@@ -46,6 +46,7 @@ export default function PlayerPage({
 }) {
 	const pageRef = useRef<HTMLDivElement>(null);
 	const shakaRef = useRef<ShakaAdapter>(null);
+	const [troll, setTroll] = useState("");
 
 	const {
 		data: channels,
@@ -103,12 +104,10 @@ export default function PlayerPage({
 					return;
 				}
 
-				console.log(JSON.parse(response.data as unknown as string).ckc);
-
 				if (selectedChannel?.stream_type === "hls") {
-					response.data = shaka.util.Uint8ArrayUtils.fromBase64(
-						JSON.parse(response.data as unknown as string).ckc,
-					).buffer;
+					const ckc = JSON.parse(response.data as unknown as string).ckc;
+					setTroll(ckc);
+					response.data = shaka.util.Uint8ArrayUtils.fromBase64(ckc).buffer;
 				}
 			});
 	}, [url, selectedChannel?.stream_type]);
@@ -120,6 +119,7 @@ export default function PlayerPage({
 			className={`w-full h-full max-h-full flex-1 flex md:gap-2.5 flex-col md:flex-row${isFullscreen ? " md:!gap-0" : ""}`}
 			ref={pageRef}
 		>
+			{troll}
 			{selectedChannel && (
 				<Dialog>
 					<div className="w-full md:h-full flex flex-col">
