@@ -103,6 +103,8 @@ export default function PlayerPage({
 					return;
 				}
 
+				console.log(JSON.parse(response.data as unknown as string).ckc);
+
 				if (selectedChannel?.stream_type === "hls") {
 					response.data = shaka.util.Uint8ArrayUtils.fromBase64(
 						JSON.parse(response.data as unknown as string).ckc,
