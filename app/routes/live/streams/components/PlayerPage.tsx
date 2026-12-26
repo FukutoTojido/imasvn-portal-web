@@ -58,6 +58,7 @@ export default function PlayerPage({
 	const [viewers, setViewers] = useState<Viewer[]>([]);
 
 	const config = useContentID(selectedChannel, loaderData.archiveData ?? null);
+	console.log(config);
 
 	const isLive = Boolean(!loaderData.archiveData?.archive);
 
