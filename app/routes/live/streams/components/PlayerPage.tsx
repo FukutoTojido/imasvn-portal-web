@@ -144,6 +144,18 @@ export default function PlayerPage({
 															config?.drmConfig?.certificate ?? "",
 													},
 												},
+												engine: {
+													shaka: {
+														manifest: {
+															dash: {
+																keySystemsByURI: {
+																	"urn:uuid:9a04f079-9840-4286-ab92-e65be0885f95":
+																		"com.widevine.alpha",
+																},
+															},
+														},
+													},
+												},
 											}}
 											streamType={isLive ? "live" : "on-demand"}
 											mediaRef={shakaRef}
