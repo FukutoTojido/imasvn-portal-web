@@ -1,14 +1,18 @@
 import { useSelector } from "react-redux";
 import { Outlet } from "react-router";
 import type store from "~/store";
-import { UserType } from "~/types";
+import { ROLE, UserType } from "~/types";
 
 export default function Whitelist() {
 	const me = useSelector(
 		(state: ReturnType<typeof store.getState>) => state.auth.user,
 	);
 
-	if (!me || me.authType !== UserType.OK || !me.isWhitelisted) {
+	if (
+		!me ||
+		me.authType !== UserType.OK ||
+		(!me.isWhitelisted && me.role !== ROLE.ADMIN)
+	) {
 		return (
 			<div className="m-auto w-200 px-5 py-10 max-w-full text-lg">
 				<img
