@@ -28,6 +28,7 @@ export type UserData = {
 	banner?: string;
 	id: string;
 	isJoinedServer: boolean;
+	isWhitelisted: boolean;
 	authType: UserType.OK;
 	role: number;
 };

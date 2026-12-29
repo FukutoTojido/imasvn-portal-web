@@ -2,7 +2,7 @@ import axios, { type AxiosError, CanceledError } from "axios";
 import { Outlet } from "react-router";
 import Store from "~/routes/components/Store";
 import type { Route } from "./+types/layout";
-import Auth from "./components/Auth";
+import Auth, { type AtMeDto } from "./components/Auth";
 
 export function meta() {
 	return [
@@ -43,7 +43,7 @@ export async function clientLoader() {
 		});
 
 		const result = (
-			await axios.get(`${import.meta.env.VITE_BACKEND_API}/auth/@me`, {
+			await axios.get<AtMeDto>(`${import.meta.env.VITE_BACKEND_API}/auth/@me`, {
 				withCredentials: true,
 			})
 		).data;

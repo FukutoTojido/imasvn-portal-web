@@ -14,7 +14,7 @@ export default function Layout() {
 		if (me.authType === UserType.OK) navigate("/");
 	}, [me.authType, navigate]);
 
-	if (me.authType === UserType.OK) return <></>;
+	if (me.authType === UserType.OK) return "";
 	return (
 		<div
 			className="w-full md:h-full flex flex-col flex-1 gap-5 md:p-2.5 overflow-hidden md:items-start items-center justify-center p-4 md:px-96"
